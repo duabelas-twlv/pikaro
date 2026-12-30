@@ -1,0 +1,6 @@
+*
+!web
+!web/**
+!requirements.txt
+!server.py
+!reports.py
