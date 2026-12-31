@@ -4,3 +4,5 @@
 !requirements.txt
 !server.py
 !reports.py
+!analytics.py
+!images.py

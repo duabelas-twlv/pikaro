@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-if ! python3 -c 'import sys; assert sys.version_info >= (3,10)' 2>/dev/null; then
-  echo "Gunakan Python 3.10 atau lebih baru."; exit 1
+if ! python3 -c 'import sys; assert sys.version_info >= (3,12)' 2>/dev/null; then
+  echo "Gunakan Python 3.12 atau lebih baru."; exit 1
 fi
 if [[ ! -x .venv/bin/python ]]; then
   python3 -m venv .venv || { echo 'Di Linux Mint, pasang dulu dengan sudo apt install python3-venv'; exit 1; }
@@ -17,4 +17,17 @@ if [[ "${1:-}" == "wifi" ]]; then
   export BIND="$ip" PUBLIC_URL="http://$ip:${PORT:-8787}"
 fi
 ulimit -n 4096 2>/dev/null || true
+# This helper is only for local testing. Do not use it for production.
+if [[ "${PIKARO_PRODUCTION:-0}" == "1" ]]; then
+  echo "Gunakan konfigurasi production yang aman, bukan mulai.sh."; exit 1
+fi
+if [[ -z "${PIKARO_KEY:-}" ]]; then
+  export PIKARO_KEY="$(.venv/bin/python -c 'import secrets;print(secrets.token_urlsafe(18))')"
+  printf 'Kata sandi pemandu sementara: %s\n' "$PIKARO_KEY"
+fi
+if [[ -z "${PIKARO_OWNER:-}" ]]; then
+  export PIKARO_OWNER="$(.venv/bin/python -c 'import secrets;print(secrets.token_urlsafe(24))')"
+  printf 'Kata sandi pemilik sementara: %s\n' "$PIKARO_OWNER"
+fi
+echo "Jangan bagikan atau proyeksikan terminal ini."
 exec .venv/bin/python server.py
